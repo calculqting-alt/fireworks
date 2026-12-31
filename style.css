@@ -132,7 +132,7 @@ body {
   outline-offset: 3px;
 }
 .paper.retract {
-  animation: retract 0.36s ease-in both;
+  animation: retract 0.5s cubic-bezier(0.45, 0, 0.75, 0.4) both;
 }
 @keyframes print {
   from {
@@ -159,6 +159,8 @@ body {
   --radius: clamp(68px, 12vmin, 155px);
 }
 .burst {
+  --cycle: 6.8s;
+  --delay: calc(var(--cycle) * var(--phase));
   position: absolute;
   bottom: 0;
   color: #ffc77e;
@@ -204,7 +206,8 @@ body {
   position: absolute;
   left: -1px;
   width: 3px;
-  height: clamp(30px, 7svh, 64px);
+  height: 100%;
+  top: 0;
   border-radius: 3px;
   background: linear-gradient(
     to bottom,
@@ -212,8 +215,10 @@ body {
     currentColor 18%,
     transparent
   );
+  background-size: 100% clamp(30px, 7svh, 64px);
+  background-repeat: no-repeat;
   filter: drop-shadow(0 0 3px currentColor);
-  animation: firework-launch 5.4s var(--delay) infinite;
+  animation: firework-launch var(--cycle) var(--delay) infinite;
 }
 .sky-burst {
   --radius: clamp(36px, 7vmin, 86px);
@@ -223,17 +228,17 @@ body {
 }
 @keyframes firework-launch {
   0% {
-    top: 100%;
+    transform: translateY(100%);
     opacity: 1;
     animation-timing-function: ease-out;
   }
   23% {
-    top: 0;
+    transform: translateY(0);
     opacity: 1;
   }
   24%,
   100% {
-    top: 0;
+    transform: translateY(0);
     opacity: 0;
   }
 }
@@ -250,7 +255,7 @@ body {
     transparent 49%
   );
   pointer-events: none;
-  animation: explosion-glow 5.4s var(--delay) infinite;
+  animation: explosion-glow var(--cycle) var(--delay) infinite;
 }
 @keyframes explosion-glow {
   0%,
@@ -275,20 +280,21 @@ body {
   background: currentColor;
   box-shadow: 0 0 4px currentColor;
   opacity: 0;
-  animation: firework-spark 5.4s var(--delay) infinite;
+  animation: firework-spark var(--cycle) var(--delay) infinite;
 }
 @keyframes firework-spark {
   0%,
   23% {
     opacity: 0;
-    transform: rotate(var(--angle)) translateY(-2px) scale(0.4);
+    transform: translateY(0) rotate(var(--angle)) translateY(-2px) scale(0.4);
+    animation-timing-function: cubic-bezier(0.12, 0.56, 0.3, 1);
   }
   24% {
     opacity: 0.9;
   }
   37% {
     opacity: 0.8;
-    transform: rotate(var(--angle))
+    transform: translateY(0) rotate(var(--angle))
       translateY(calc(-0.8 * var(--radius) * var(--reach)));
   }
   44%,
