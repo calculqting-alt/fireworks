@@ -13,22 +13,51 @@ class Fireworks {
       "lower-left",
       "high-right",
     ];
+    const skyPositions = [
+      [16, 19],
+      [81, 86],
+      [47, 7],
+      [12, 82],
+      [85, 16],
+      [54, 94],
+    ];
     positions.forEach((position, index) => {
-      const burst = document.createElement("div");
-      burst.className = "burst " + position;
-      burst.style.setProperty(
-        "--delay",
-        (-index * 5.4) / positions.length + "s",
+      this.addBurst(layer, position, index / positions.length);
+    });
+    skyPositions.forEach(([x, y], index) => {
+      const burst = this.addBurst(
+        layer,
+        "sky-burst",
+        (index + 0.37) / skyPositions.length,
       );
-      for (let ray = 0; ray < 36; ray++) {
-        const spark = document.createElement("i");
-        spark.style.setProperty("--angle", ray * 10 + "deg");
-        spark.style.setProperty("--reach", (ray % 2 ? 0.56 : 1).toString());
-        burst.append(spark);
-      }
-      layer.append(burst);
+      burst.style.left = x + "%";
+      burst.style.top = y + "%";
     });
     scene.querySelector(".machine").before(layer);
+  }
+  addBurst(layer, position, phase) {
+    const burst = document.createElement("div");
+    burst.className = "burst " + position;
+    burst.style.setProperty("--delay", -phase * 5.4 + "s");
+    for (let ray = 0; ray < 36; ray++) {
+      const spark = document.createElement("i");
+      spark.style.setProperty("--angle", ray * 10 + "deg");
+      spark.style.setProperty("--reach", (ray % 2 ? 0.56 : 1).toString());
+      spark.style.setProperty("--glint", ray % 3 === 0 ? "0.95" : "0.24");
+      spark.style.setProperty("--afterglow", ray % 3 === 0 ? "0.18" : "0.76");
+      burst.append(spark);
+    }
+    let hue = (phase * 1100) % 360;
+    const updateColor = () => {
+      burst.style.color = `hsl(${hue} 95% 72%)`;
+      hue = (hue + 90 + Math.random() * 180) % 360;
+    };
+    updateColor();
+    burst.addEventListener("animationiteration", (event) => {
+      if (event.animationName === "explosion-glow") updateColor();
+    });
+    layer.append(burst);
+    return burst;
   }
 }
 class NewYearCard {
