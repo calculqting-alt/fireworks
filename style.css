@@ -60,7 +60,7 @@ body {
 .paper {
   position: relative;
   width: 100%;
-  height: 122cqw;
+  min-height: 122cqw;
   background: #f8dbc0;
   display: grid;
   grid-template-rows: 1fr auto;
@@ -331,4 +331,166 @@ body {
   .fireworks {
     display: none;
   }
+}
+.paper button {
+  position: relative;
+}
+.open-hint {
+  position: absolute;
+  left: calc(100% + 1.6cqw);
+  bottom: 42%;
+  width: max-content;
+  color: #713431;
+  font:
+    600 3.15cqw/1.25 "Segoe Print",
+    "Segoe Script",
+    cursive;
+  white-space: nowrap;
+  pointer-events: none;
+  animation:
+    hint-appear 0.65s ease-out 1s both,
+    hint-float 2.6s ease-in-out 1.65s infinite alternate;
+}
+.open-hint svg {
+  display: block;
+  width: 11cqw;
+  margin: 0.5cqw 0 0 -0.8cqw;
+}
+.letter:not([hidden]) ~ button .open-hint,
+.retract .open-hint {
+  display: none;
+}
+@keyframes hint-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hint-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-0.7cqw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .open-hint {
+    animation: none !important;
+  }
+}
+.paper button {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.star-feedback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.36s ease-out;
+}
+.star-feedback::before {
+  content: "★";
+  grid-area: 1 / 1;
+  animation: star-glow 3.2s ease-in-out infinite;
+}
+.star-feedback::after {
+  content: "";
+  position: absolute;
+  inset: -1.4cqw;
+  border: max(1px, 0.35cqw) solid #974c49;
+  border-radius: 50%;
+  animation: star-ring-pulse 3.2s ease-in-out infinite;
+}
+@media (hover: hover) {
+  .star-feedback {
+    transition-duration: 0.55s;
+  }
+  .paper button:hover .star-feedback {
+    transition-duration: 0.18s;
+    opacity: 1;
+  }
+}
+.paper button:active .star-feedback,
+.paper button:focus-visible .star-feedback {
+  opacity: 1;
+  transition-duration: 0.06s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-feedback {
+    transition: none;
+  }
+  .star-feedback::before,
+  .star-feedback::after {
+    animation: none;
+  }
+}
+@keyframes star-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes star-glow {
+  0%,
+  100% {
+    text-shadow:
+      0 0 0.75cqw #ffcf82,
+      0 0 2.3cqw #ffb342;
+  }
+  50% {
+    text-shadow:
+      0 0 0.3cqw #ffcf8266,
+      0 0 0.6cqw #ffc46733;
+  }
+}
+@property --ornament-light {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opening {
+    animation: ornament-glow 3.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes ornament-glow {
+  from {
+    --ornament-light: 0%;
+  }
+  to {
+    --ornament-light: 100%;
+  }
+}
+.star-icon {
+  --resting-color: #f8d69d;
+}
+.cover :is(.spark, .flourish),
+.star-icon {
+  color: color-mix(
+    in srgb,
+    #fff5cc var(--ornament-light),
+    var(--resting-color, #722c29)
+  );
+  text-shadow:
+    0 0 0.55cqw color-mix(in srgb, #ffca77 var(--ornament-light), #ffc56f55),
+    0 0 2cqw color-mix(in srgb, #fb9c23 var(--ornament-light), transparent),
+    0 0 3.4cqw color-mix(in srgb, #ffa02e var(--ornament-light), transparent);
+}
+.star-feedback::before {
+  color: #fff5c9;
+  text-shadow: 0 0 1cqw #ffd27a;
 }
