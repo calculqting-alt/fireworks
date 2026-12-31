@@ -67,7 +67,7 @@ body {
   justify-items: center;
   padding: 11cqw 11.5cqw 12cqw;
   clip-path: var(--edge);
-  animation: print 0.85s cubic-bezier(0.18, 0.65, 0.3, 1) both;
+  animation: print 1s cubic-bezier(0.35, 0, 0.2, 1) both;
 }
 .cover {
   align-self: center;
@@ -113,8 +113,21 @@ body {
     sans-serif;
   margin: 0 0 4cqw;
 }
-.letter p span {
-  opacity: 0;
+.typed-character {
+  animation: ink-appear 0.2s ease-out backwards;
+}
+@keyframes ink-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typed-character {
+    animation: none !important;
+  }
 }
 .paper button {
   width: 12cqw;
@@ -132,7 +145,7 @@ body {
   outline-offset: 3px;
 }
 .paper.retract {
-  animation: retract 0.5s cubic-bezier(0.45, 0, 0.75, 0.4) both;
+  animation: retract 0.65s cubic-bezier(0.45, 0, 0.35, 1) both;
 }
 @keyframes print {
   from {

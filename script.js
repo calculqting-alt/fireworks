@@ -130,7 +130,7 @@ class NewYearCard {
   async turn() {
     if (this.busy) return;
     this.busy = true;
-    cancelAnimationFrame(this.frame);
+
     await Promise.all(
       this.paper.getAnimations().map((animation) => animation.finished),
     );
@@ -138,6 +138,8 @@ class NewYearCard {
     await Promise.all(
       this.paper.getAnimations().map((animation) => animation.finished),
     );
+    const machine = this.paper.closest(".machine");
+    const previousTop = machine.getBoundingClientRect().top;
     const opening = this.letter.hidden;
     this.letter.hidden = !opening;
     this.cover.hidden = opening;
@@ -145,35 +147,42 @@ class NewYearCard {
     this.button.setAttribute("aria-label", this.button.title);
     this.paper.classList.remove("retract");
     if (opening) this.typeLetter();
+    const shift = previousTop - machine.getBoundingClientRect().top;
+    if (shift && !this.reduced.matches) {
+      machine.animate(
+        [
+          { transform: `translateY(${shift}px)` },
+          { transform: "translateY(0)" },
+        ],
+        { duration: 700, easing: "cubic-bezier(.22,.68,.25,1)" },
+      );
+    }
     await Promise.all(
       this.paper.getAnimations().map((animation) => animation.finished),
     );
     this.busy = false;
   }
   typeLetter() {
-    const lines = this.paragraphs.map(({ element, text }) => {
-      element.setAttribute("aria-label", text);
-      const visible = document.createTextNode("");
-      const rest = document.createElement("span");
-      rest.setAttribute("aria-hidden", "true");
-      rest.textContent = text;
-      element.replaceChildren(visible, rest);
-      return { text, visible, rest };
-    });
-    const start = performance.now();
-    const draw = (now) => {
-      let remaining = this.reduced.matches
-        ? Infinity
-        : Math.max(0, Math.floor((now - start - 300) / 13));
-      for (const { text, visible, rest } of lines) {
-        visible.data = text.slice(0, remaining);
-        rest.textContent = text.slice(remaining);
-        remaining = Math.max(0, remaining - text.length);
+    let delay = 300;
+    for (const { element, text } of this.paragraphs) {
+      const message = text.trim().replace(/\s+/g, " ");
+      if (this.reduced.matches) {
+        element.textContent = message;
+        continue;
       }
-      if (lines.some((line) => line.rest.textContent))
-        this.frame = requestAnimationFrame(draw);
-    };
-    draw(start);
+      element.setAttribute("aria-label", message);
+      const letters = document.createDocumentFragment();
+      for (const character of message) {
+        const glyph = document.createElement("span");
+        glyph.className = "typed-character";
+        glyph.setAttribute("aria-hidden", "true");
+        glyph.textContent = character;
+        glyph.style.animationDelay = delay + "ms";
+        letters.append(glyph);
+        delay += 13;
+      }
+      element.replaceChildren(letters);
+    }
   }
 }
 new NewYearCard(document.querySelector(".scene"));
